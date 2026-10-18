@@ -2,7 +2,7 @@
 
 Code and result summaries for my MSc thesis in Data Science (Al-Azhar University, Gaza).
 
-**Author:** Heba Alqedra
+**Author:** Heba Alqedra<br>
 **Supervisor:** Prof. Ali Abu Zaid
 
 The study asks whether eighth-grade students differ not only in how much mathematics they know but in *where* their
