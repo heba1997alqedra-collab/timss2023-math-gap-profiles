@@ -1,0 +1,7 @@
+sample,N,accuracy,balanced_accuracy,macro_F1,weighted_F1,cohen_kappa,expected_accuracy_vs_posterior,chance_expected_accuracy,soft_cross_entropy,baseline_cross_entropy_prior
+Development test,6885,0.3149,0.2413,0.2389,0.3185,0.0486,0.2432,0.2139,1.6023,1.5727
+Palestine,6520,0.3035,0.2162,0.2093,0.3028,0.029,0.2374,0.2144,1.6046,1.5717
+Development test | baseline: majority class,6885,0.3784,0.2,0.1098,0.2077,0.0,,,,
+Palestine | baseline: majority class,6520,0.3696,0.2,0.108,0.1995,0.0,,,,
+Development test | baseline: XGBoost cross-entropy,6885,0.3784,0.2005,0.1139,0.2138,0.0012,,,,
+Palestine | baseline: XGBoost cross-entropy,6520,0.3701,0.2004,0.1101,0.2028,0.0012,,,,

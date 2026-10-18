@@ -1,0 +1,6 @@
+"left_out","N_fit","items_used","starts","starts_within_2LL","label_permuted","delta_cor","delta_mad","delta_maxdiff","same_sign_of_20","pi_maxdiff","leftout_same_class_pct","leftout_kappa"
+"CIV",26193,213,2,2,TRUE,0.926,0.086,0.186,17,0.048,60.5,0.419
+"IRN",28243,213,2,1,TRUE,0.731,0.136,0.355,19,0.164,41,0.304
+"JOR",27476,213,2,1,TRUE,0.878,0.099,0.287,15,0.126,58.1,0.432
+"MAR",25729,213,2,1,TRUE,0.832,0.119,0.269,15,0.103,43.5,0.334
+"UZB",30095,212,2,2,TRUE,0.984,0.038,0.091,19,0.059,73.9,0.647

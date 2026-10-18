@@ -1,0 +1,9 @@
+variable,value,shap,abs,label
+C_BCBG12F,1.0,0.020506056,0.020506056,Sch Character | Parental Commitment
+C_BCBG21B,4.0,0.017101236,0.017101236,"Months closed, COVID-19"
+C_BCBG20B,1.0,0.016308816,0.016308816,Qualifications In Educational Leadership | Is
+C_BCBG07,55.0,0.0149866715,0.0149866715,Number of computers
+S_BSBM18,1.0,0.013982377,0.013982377,Works on own less often
+S_ITSEX,1.0,0.013746172,0.013746172,Student sex (boy)
+S_BSBGSCM,15.59175,0.012318531,0.012318531,Confidence in mathematics
+C_BCDGTIHY,985.83333,0.010680262,0.010680262,Total Instructional Hours Per Year

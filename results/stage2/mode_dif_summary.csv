@@ -1,0 +1,4 @@
+"contrast","items","negligible","moderate","large","median_dR2","max_dR2","mean_abs_logodds"
+"Iran vs Cote d'Ivoire (both paper)",97,96,1,0,0.0081,0.0554,0.617
+"Jordan vs Morocco (both digital)",95,82,10,3,0.0084,0.1171,0.537
+"paper vs digital (mode)",97,88,7,2,0.0087,0.0984,0.535

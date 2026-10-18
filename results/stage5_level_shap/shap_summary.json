@@ -1,0 +1,8 @@
+{
+  "level_rank_agreement_dev_vs_pse": 0.9895917892435411,
+  "level_top20_overlap_dev_vs_pse": 17,
+  "rank_agreement_level_vs_profile": 0.435534362401729,
+  "top20_overlap_level_vs_profile": 9,
+  "max_level_shap": 0.08596467971801758,
+  "max_profile_shap": 0.007825142
+}

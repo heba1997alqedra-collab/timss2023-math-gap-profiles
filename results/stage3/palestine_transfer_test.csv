@@ -1,0 +1,7 @@
+"quantity","observed_in_Palestine","expected_if_exact_transfer_median","q05","q95","p_value_LL_gain"
+"ll_gain",33.7,7.389,3.788,13.488,0
+"delta_cor",0.651,0.898,0.729,0.975,NA
+"delta_mad",0.17,0.096,0.046,0.151,NA
+"same_sign",16,18,15,20,NA
+"kappa",0.223,0.369,0.191,0.623,NA
+"pi_maxdiff",0.137,0.113,0.054,0.168,NA

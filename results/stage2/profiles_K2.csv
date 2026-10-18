@@ -1,0 +1,3 @@
+"class","pct_sample","n_modal","delta_ALG","delta_DAT","delta_GEO","delta_NUM","mean_theta","mean_pct_correct","avg_post_prob","pct_ALG","pct_DAT","pct_GEO","pct_NUM"
+1,55,23428,-0.24,0.114,0.082,0.044,-0.13,19,0.637,16.7,20.6,19.3,20.6
+2,45,11006,0.293,-0.139,-0.101,-0.053,0.28,26.3,0.635,42.4,18.4,18.5,22.5

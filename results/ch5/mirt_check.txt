@@ -1,0 +1,3 @@
+custom LL: -350931.9  mirt LL: -350931.2 
+ cor(slopes): 0.999997  cor(intercepts): 0.999999  max |slope diff|: 0.0145 
+ mirt version 1.45.1 

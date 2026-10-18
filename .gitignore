@@ -1,0 +1,17 @@
+# TIMSS data and anything derived from it at the student level
+data/
+fits/
+simulation/
+sensitivity/
+*.rds
+*.rdata
+*.RData
+*.npy
+# logs and local files
+logs*/
+*.log
+__pycache__/
+.Rhistory
+.DS_Store
+~$*
+*_predictions.csv

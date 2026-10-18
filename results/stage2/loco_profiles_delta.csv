@@ -1,0 +1,126 @@
+"left_out","class","domain","delta_full","delta_loco"
+"CIV",1,"Algebra",0.13,-0.031
+"CIV",2,"Algebra",-0.037,0.084
+"CIV",3,"Algebra",-0.083,-0.124
+"CIV",4,"Algebra",-0.461,-0.466
+"CIV",5,"Algebra",0.546,0.5
+"CIV",1,"Data and Probability",-0.16,-0.036
+"CIV",2,"Data and Probability",0.352,0.239
+"CIV",3,"Data and Probability",-0.249,-0.314
+"CIV",4,"Data and Probability",0.237,0.373
+"CIV",5,"Data and Probability",-0.225,-0.311
+"CIV",1,"Geometry and Measurement",0.225,0.325
+"CIV",2,"Geometry and Measurement",-0.246,-0.317
+"CIV",3,"Geometry and Measurement",-0.009,0.07
+"CIV",4,"Geometry and Measurement",0.263,0.111
+"CIV",5,"Geometry and Measurement",-0.298,-0.111
+"CIV",1,"Number",-0.194,-0.259
+"CIV",2,"Number",-0.07,-0.007
+"CIV",3,"Number",0.34,0.369
+"CIV",4,"Number",-0.039,-0.019
+"CIV",5,"Number",-0.023,-0.077
+"CIV",1,"class proportion",0.255,0.212
+"CIV",2,"class proportion",0.245,0.259
+"CIV",3,"class proportion",0.222,0.198
+"CIV",4,"class proportion",0.156,0.162
+"CIV",5,"class proportion",0.121,0.17
+"IRN",1,"Algebra",0.13,0.484
+"IRN",2,"Algebra",-0.037,-0.159
+"IRN",3,"Algebra",-0.083,-0.064
+"IRN",4,"Algebra",-0.461,-0.237
+"IRN",5,"Algebra",0.546,0.192
+"IRN",1,"Data and Probability",-0.16,-0.513
+"IRN",2,"Data and Probability",0.352,0.287
+"IRN",3,"Data and Probability",-0.249,-0.224
+"IRN",4,"Data and Probability",0.237,0.045
+"IRN",5,"Data and Probability",-0.225,0.086
+"IRN",1,"Geometry and Measurement",0.225,0.171
+"IRN",2,"Geometry and Measurement",-0.246,-0.078
+"IRN",3,"Geometry and Measurement",-0.009,-0.01
+"IRN",4,"Geometry and Measurement",0.263,0.405
+"IRN",5,"Geometry and Measurement",-0.298,-0.267
+"IRN",1,"Number",-0.194,-0.143
+"IRN",2,"Number",-0.07,-0.05
+"IRN",3,"Number",0.34,0.298
+"IRN",4,"Number",-0.039,-0.213
+"IRN",5,"Number",-0.023,-0.011
+"IRN",1,"class proportion",0.255,0.091
+"IRN",2,"class proportion",0.245,0.23
+"IRN",3,"class proportion",0.222,0.226
+"IRN",4,"class proportion",0.156,0.187
+"IRN",5,"class proportion",0.121,0.266
+"JOR",1,"Algebra",0.13,-0.09
+"JOR",2,"Algebra",-0.037,0.059
+"JOR",3,"Algebra",-0.083,-0.007
+"JOR",4,"Algebra",-0.461,-0.492
+"JOR",5,"Algebra",0.546,0.452
+"JOR",1,"Data and Probability",-0.16,0.117
+"JOR",2,"Data and Probability",0.352,0.463
+"JOR",3,"Data and Probability",-0.249,-0.284
+"JOR",4,"Data and Probability",0.237,0.253
+"JOR",5,"Data and Probability",-0.225,-0.267
+"JOR",1,"Geometry and Measurement",0.225,0.215
+"JOR",2,"Geometry and Measurement",-0.246,-0.533
+"JOR",3,"Geometry and Measurement",-0.009,-0.007
+"JOR",4,"Geometry and Measurement",0.263,0.152
+"JOR",5,"Geometry and Measurement",-0.298,-0.089
+"JOR",1,"Number",-0.194,-0.242
+"JOR",2,"Number",-0.07,0.012
+"JOR",3,"Number",0.34,0.298
+"JOR",4,"Number",-0.039,0.087
+"JOR",5,"Number",-0.023,-0.095
+"JOR",1,"class proportion",0.255,0.288
+"JOR",2,"class proportion",0.245,0.119
+"JOR",3,"class proportion",0.222,0.251
+"JOR",4,"class proportion",0.156,0.142
+"JOR",5,"class proportion",0.121,0.2
+"MAR",1,"Algebra",0.13,-0.026
+"MAR",2,"Algebra",-0.037,0.169
+"MAR",3,"Algebra",-0.083,-0.189
+"MAR",4,"Algebra",-0.461,-0.325
+"MAR",5,"Algebra",0.546,0.38
+"MAR",1,"Data and Probability",-0.16,0.043
+"MAR",2,"Data and Probability",0.352,0.187
+"MAR",3,"Data and Probability",-0.249,-0.242
+"MAR",4,"Data and Probability",0.237,0.359
+"MAR",5,"Data and Probability",-0.225,-0.304
+"MAR",1,"Geometry and Measurement",0.225,0.298
+"MAR",2,"Geometry and Measurement",-0.246,-0.345
+"MAR",3,"Geometry and Measurement",-0.009,0.095
+"MAR",4,"Geometry and Measurement",0.263,-0.006
+"MAR",5,"Geometry and Measurement",-0.298,-0.029
+"MAR",1,"Number",-0.194,-0.315
+"MAR",2,"Number",-0.07,-0.01
+"MAR",3,"Number",0.34,0.336
+"MAR",4,"Number",-0.039,-0.028
+"MAR",5,"Number",-0.023,-0.046
+"MAR",1,"class proportion",0.255,0.167
+"MAR",2,"class proportion",0.245,0.179
+"MAR",3,"class proportion",0.222,0.211
+"MAR",4,"class proportion",0.156,0.219
+"MAR",5,"class proportion",0.121,0.224
+"UZB",1,"Algebra",0.13,0.096
+"UZB",2,"Algebra",-0.037,-0.09
+"UZB",3,"Algebra",-0.083,-0.097
+"UZB",4,"Algebra",-0.461,-0.53
+"UZB",5,"Algebra",0.546,0.464
+"UZB",1,"Data and Probability",-0.16,-0.12
+"UZB",2,"Data and Probability",0.352,0.444
+"UZB",3,"Data and Probability",-0.249,-0.198
+"UZB",4,"Data and Probability",0.237,0.24
+"UZB",5,"Data and Probability",-0.225,-0.179
+"UZB",1,"Geometry and Measurement",0.225,0.238
+"UZB",2,"Geometry and Measurement",-0.246,-0.281
+"UZB",3,"Geometry and Measurement",-0.009,0.016
+"UZB",4,"Geometry and Measurement",0.263,0.297
+"UZB",5,"Geometry and Measurement",-0.298,-0.255
+"UZB",1,"Number",-0.194,-0.214
+"UZB",2,"Number",-0.07,-0.073
+"UZB",3,"Number",0.34,0.279
+"UZB",4,"Number",-0.039,-0.008
+"UZB",5,"Number",-0.023,-0.03
+"UZB",1,"class proportion",0.255,0.246
+"UZB",2,"class proportion",0.245,0.19
+"UZB",3,"class proportion",0.222,0.261
+"UZB",4,"class proportion",0.156,0.123
+"UZB",5,"class proportion",0.121,0.18

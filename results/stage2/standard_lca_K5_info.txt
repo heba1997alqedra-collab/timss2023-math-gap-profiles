@@ -1,0 +1,1 @@
+K=5 logLik=-348658.6 BIC=708902.7 entropy=0.710 minutes=8 converged=TRUE 

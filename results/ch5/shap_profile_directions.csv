@@ -1,0 +1,11 @@
+variable,label,class_1,class_2,class_3,class_4,class_5,max_class_mean_abs_shap
+C_BCBG06C,Instructional days per week,,0.91,-0.9,-0.92,0.95,0.0113
+S_ITSEX,Student sex (boy),-0.94,0.86,0.97,0.84,-0.95,0.0095
+C_BCBG21B,"Months closed, COVID-19",0.61,0.75,-0.93,-0.78,0.85,0.011
+S_BSBGSCM,Confidence in mathematics,-0.75,-0.82,0.69,-0.84,0.66,0.0063
+C_BCBG04,Students not speaking test language (%),0.4,0.89,-0.71,0.9,-0.96,0.0115
+C_BCBG06A,Instructional days per year,-0.22,-0.44,0.53,,-0.74,0.0072
+C_BCBG07,Number of computers,0.78,-0.86,0.73,-0.68,0.68,0.004
+S_BSBM18,Works on own less often,,0.66,,0.88,-0.85,0.0066
+S_BSBGSLM,Like learning mathematics,0.45,-0.83,0.87,-0.45,0.48,0.0055
+C_BCBGEAS,Emphasis on academic success,-0.71,0.35,0.66,-0.71,0.84,0.0049

@@ -1,0 +1,11 @@
+"quantity","value"
+"delta: correlation development vs Palestine-own",0.651
+"delta: mean absolute difference",0.17
+"delta: largest absolute difference",0.455
+"same sign of delta (out of 20)",16
+"class proportions: largest absolute difference",0.137
+"students in the same modal class under both classifications (%)",42.929
+"Cohen's kappa between the two classifications",0.223
+"mean correlation of posterior probabilities (per class)",0.605
+"entropy: development model applied unchanged",0.115
+"entropy: Palestine-own profiles",0.148

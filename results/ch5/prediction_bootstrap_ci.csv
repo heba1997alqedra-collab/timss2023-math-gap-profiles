@@ -1,0 +1,11 @@
+sample,metric,estimate,ci_low,ci_high
+Development test set,macro_F1,0.2341,0.2218,0.2438
+Development test set,kappa,0.0426,0.0261,0.0565
+Development test set,expected_accuracy,0.2393,0.2355,0.243
+Development test set,chance,0.2139,0.2135,0.2143
+Development test set,expected_minus_chance,0.0254,0.0216,0.0291
+Palestine,macro_F1,0.2114,0.2021,0.2209
+Palestine,kappa,0.0281,0.0131,0.0439
+Palestine,expected_accuracy,0.2363,0.232,0.2405
+Palestine,chance,0.2144,0.214,0.2149
+Palestine,expected_minus_chance,0.0219,0.0177,0.026
