@@ -110,7 +110,12 @@ TIMSS_DIR    TIMSS 2023 Grade 8 database
 
 Long-running scripts save their progress and can be restarted after an interruption. The sensitivity analysis with
 unanswered items scored as incorrect used the same pipeline with omitted codes scored 0 in `01_scoring_merging.R`; its
-fitted models are read by `16_ch5_numbers.R` through `OMITTED_AS_INCORRECT_FITS`.
+working folder (with its own `data/` and `results/`) is read by `16_ch5_numbers.R` through `OMITTED_AS_INCORRECT_DIR`.
+
+**Reading the code.** Every script has short comments explaining each step. Numbers reported in the thesis are marked
+`-> Sec. x.y` or `-> Table 5.x`, and lines that write files are marked as save lines. Most scripts end with a section
+"Look at the saved results without re-running", which reads the saved outputs in seconds; in R it sits inside
+`if (FALSE) { ... }`, so run its lines one by one.
 
 ## Notes
 

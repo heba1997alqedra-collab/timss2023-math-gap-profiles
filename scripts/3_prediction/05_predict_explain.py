@@ -11,6 +11,12 @@ Design (Chapter 4):
   * the trained model is applied unchanged to Palestine
 
 Usage: python 05_predict_explain.py [feature_set]   feature_set in {S, SC, SCT}
+       The main model of the thesis is SC (student + school, 207 predictors); SCT adds teachers.
+Output: results/stage4_SC_soft/ (model, tuning trials, performance tables, SHAP values and plots)
+        -> Sec. 5.4 (prediction) and 5.5 (SHAP)
+To follow it line by line in RStudio without re-running the tuning (about 10 hours):
+run parts 1-3, skip parts 4-7, and run part 8, which loads the saved model.
+Numbers reported in the thesis are marked "-> Sec. x.y" in the comments.
 """
 import json
 import sys
@@ -20,8 +26,9 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 import xgboost as xgb
-import optuna
-import shap
+
+import optuna                                         # Bayesian hyper-parameter search
+import shap                                           # explanations (Sec. 5.5)
 import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
@@ -30,22 +37,22 @@ from sklearn.metrics import (f1_score, precision_recall_fscore_support, accuracy
                              confusion_matrix, cohen_kappa_score, balanced_accuracy_score)
 
 WD = Path(os.environ.get("THESIS_DIR", "."))
-FEATSET = sys.argv[1] if len(sys.argv) > 1 else "SCT"
-N_TRIALS = int(sys.argv[2]) if len(sys.argv) > 2 else 40
-LABELS = sys.argv[3] if len(sys.argv) > 3 else "soft"   # soft = posterior-weighted training
+ARGS = [a for a in sys.argv[1:] if a]                 # command-line arguments (none when run line by line)
+FEATSET = ARGS[0] if len(ARGS) > 0 and ARGS[0] in ("S", "SC", "SCT") else "SC"   # predictor set; SC = main model
+N_TRIALS = int(ARGS[1]) if len(ARGS) > 1 else 40     # Optuna configurations tried (Sec. 4.6)
+LABELS = ARGS[2] if len(ARGS) > 2 else "soft"         # soft = posterior-weighted training
 import os
 CLASS_TAG = os.environ.get("CLASS_TAG", "")          # e.g. "_K3": use data/classes_dev_K3.csv
 MINPOST = float(os.environ.get("MINPOST", "0"))      # keep only students whose modal posterior >= MINPOST
 OUT = WD / "results" / f"stage4_{FEATSET}_{LABELS}{CLASS_TAG}{('_minpost%02d' % round(100 * MINPOST)) if MINPOST > 0 else ''}"
 OUT.mkdir(parents=True, exist_ok=True)
-SEED = 2026
-GAMMA = 2.0
+SEED = 2026                                           # fixed seed: the same split and tuning every run
+GAMMA = 2.0                                           # focal-loss gamma (Sec. 4.6)
 rng = np.random.default_rng(SEED)
-
-# ----------------------------------------------------------------------------- data
-ctx_dev = pd.read_csv(WD / "data/context_dev.csv")
+# ----------------------------------------------------------------------------- 1. data
+ctx_dev = pd.read_csv(WD / "data/context_dev.csv")   # predictors (04_context_prep.R)
 ctx_pse = pd.read_csv(WD / "data/context_pse.csv")
-cls_dev = pd.read_csv(WD / f"data/classes_dev{CLASS_TAG}.csv")
+cls_dev = pd.read_csv(WD / f"data/classes_dev{CLASS_TAG}.csv")   # classes and posteriors (03_classify_palestine.R)
 cls_pse = pd.read_csv(WD / f"data/classes_pse{CLASS_TAG}.csv")
 if MINPOST > 0:                                       # confidently classified students only
     kd = cls_dev.filter(like="post_").max(axis=1).to_numpy() >= MINPOST
@@ -53,30 +60,29 @@ if MINPOST > 0:                                       # confidently classified s
     ctx_dev, cls_dev = ctx_dev[kd].reset_index(drop=True), cls_dev[kd].reset_index(drop=True)
     ctx_pse, cls_pse = ctx_pse[kp].reset_index(drop=True), cls_pse[kp].reset_index(drop=True)
     print(f"MINPOST {MINPOST}: kept {kd.sum()} of {len(kd)} development and {kp.sum()} of {len(kp)} Palestine students")
-assert (ctx_dev.IDSTUD.values == cls_dev.IDSTUD.values).all()
+assert (ctx_dev.IDSTUD.values == cls_dev.IDSTUD.values).all()   # same students in the same order
 assert (ctx_pse.IDSTUD.values == cls_pse.IDSTUD.values).all()
-labels = json.load(open(WD / "data/var_labels.json", encoding="utf-8")) if (WD / "data/var_labels.json").exists() else {}
+labels = json.load(open(WD / "data/var_labels.json", encoding="utf-8")) if (WD / "data/var_labels.json").exists() else {}   # readable names (04b)
 
 prefixes = {"S": ("S_",), "SC": ("S_", "C_"), "SCT": ("S_", "C_", "T_")}[FEATSET]
-feats = [c for c in ctx_dev.columns if c.startswith(prefixes)]
-X = ctx_dev[feats].to_numpy(dtype=float)
-Xp = ctx_pse[feats].to_numpy(dtype=float)
-y = cls_dev["class"].to_numpy() - 1
+feats = [c for c in ctx_dev.columns if c.startswith(prefixes)]   # predictor names
+X = ctx_dev[feats].to_numpy(dtype=float)              # development predictors (NaN = missing, kept)
+Xp = ctx_pse[feats].to_numpy(dtype=float)             # Palestine predictors
+y = cls_dev["class"].to_numpy() - 1                   # modal class, coded 0..4
 yp = cls_pse["class"].to_numpy() - 1
 K = int(y.max()) + 1
 post_cols = [f"post_{k + 1}" for k in range(K)]
-Pdev = cls_dev[post_cols].to_numpy(dtype=float)
+Pdev = cls_dev[post_cols].to_numpy(dtype=float)       # posterior probabilities = soft labels
 Ppse = cls_pse[post_cols].to_numpy(dtype=float)
-groups = (ctx_dev.IDCNTRY.astype(str) + "_" + ctx_dev.IDSCHOOL.astype(str)).to_numpy()
-print(f"Feature set {FEATSET}: {len(feats)} predictors, N dev = {len(y)}, N PSE = {len(yp)}, K = {K}")
+groups = (ctx_dev.IDCNTRY.astype(str) + "_" + ctx_dev.IDSCHOOL.astype(str)).to_numpy()   # school id: students of one school stay together
+print(f"Feature set {FEATSET}: {len(feats)} predictors, N dev = {len(y)}, N PSE = {len(yp)}, K = {K}")   # -> 207 predictors
 
 
 def pretty(v):
     return labels.get(v, v)
 
-
-# ----------------------------------------------------------------------------- focal loss
-def softmax(z):
+# ----------------------------------------------------------------------------- 2. focal loss
+def softmax(z):                                       # raw scores -> probabilities that sum to 1
     z = z - z.max(axis=1, keepdims=True)
     e = np.exp(z)
     return e / e.sum(axis=1, keepdims=True)
@@ -87,9 +93,9 @@ def focal_grad_hess(z, yy, alpha, gamma=GAMMA):
     Returns gradient and diagonal Hessian w.r.t. the raw scores z (n x K)."""
     p = softmax(z)
     n = len(yy)
-    pt = np.clip(p[np.arange(n), yy], 1e-12, 1 - 1e-12)
-    a = alpha[yy]
-    onem = 1 - pt
+    pt = np.clip(p[np.arange(n), yy], 1e-12, 1 - 1e-12)   # probability given to the true class
+    a = alpha[yy]                                     # class weight of the true class
+    onem = 1 - pt                                     # (1 - p): large for hard, misclassified cases
     logp = np.log(pt)
     A = a * (gamma * onem ** (gamma - 1) * pt * logp - onem ** gamma)               # dL/dz_j = A (d_jy - p_j)
     dA = a * (-gamma * (gamma - 1) * onem ** (gamma - 2) * pt * logp
@@ -99,10 +105,10 @@ def focal_grad_hess(z, yy, alpha, gamma=GAMMA):
     D = Y - p
     grad = A[:, None] * D
     hess = dA[:, None] * pt[:, None] * D ** 2 - A[:, None] * p * (1 - p)
-    return grad, np.maximum(hess, 1e-6)
+    return grad, np.maximum(hess, 1e-6)                # XGBoost needs a positive Hessian
 
 
-def check_derivatives():
+def check_derivatives():                              # compare the formulas with numerical derivatives
     z = rng.normal(size=(5, 4)); yy = rng.integers(0, 4, 5); al = rng.uniform(0.5, 2, 4)
 
     def loss(zz):
@@ -127,14 +133,14 @@ def check_derivatives():
 check_derivatives()
 
 
-def make_obj(alpha):
+def make_obj(alpha):                                  # wraps the focal loss as an XGBoost objective
     def obj(preds, dtrain):
         yy = dtrain.get_label().astype(int)
         z = preds.reshape(len(yy), K)
         g, h = focal_grad_hess(z, yy, alpha)
         w = dtrain.get_weight()
         if w is not None and len(w) == len(yy):
-            g, h = g * w[:, None], h * w[:, None]
+            g, h = g * w[:, None], h * w[:, None]     # posterior weights (soft labels)
         return g, h
     return obj
 
@@ -145,7 +151,7 @@ def macro_f1_metric(preds, dmat):
     return "macroF1", f1_score(yy, pr, average="macro")
 
 
-def class_alpha(yy, power, W=None):
+def class_alpha(yy, power, W=None):                   # class weights from inverse class frequency, raised to a tuned power
     freq = W.mean(0) if (LABELS == "soft" and W is not None) else np.bincount(yy, minlength=K) / len(yy)
     a = (1 / freq) ** power
     return a / a.mean()
@@ -161,40 +167,40 @@ def expand_soft(Xm, W):
 def train_model(Xtr, ytr, params, n_rounds, alpha, Xva=None, yva=None, early=30, Wtr=None):
     if LABELS == "soft" and Wtr is not None:
         Xe, ye, we = expand_soft(Xtr, Wtr)
-        dtr = xgb.DMatrix(Xe, label=ye, weight=we, missing=np.nan)
+        dtr = xgb.DMatrix(Xe, label=ye, weight=we, missing=np.nan)   # NaN handled natively by XGBoost
     else:
         dtr = xgb.DMatrix(Xtr, label=ytr, missing=np.nan)
     evals, kw = [], {}
     if Xva is not None:
         dva = xgb.DMatrix(Xva, label=yva, missing=np.nan)
         evals = [(dva, "val")]
-        kw = dict(early_stopping_rounds=early, custom_metric=macro_f1_metric, maximize=True)
+        kw = dict(early_stopping_rounds=early, custom_metric=macro_f1_metric, maximize=True)   # stop when validation macro-F1 stops improving
     p = dict(params, num_class=K, disable_default_eval_metric=1, tree_method="hist", seed=SEED, nthread=4)
     return xgb.train(p, dtr, num_boost_round=n_rounds, obj=make_obj(alpha), evals=evals, verbose_eval=False, **kw)
 
 
-def predict_proba(bst, Xm):
+def predict_proba(bst, Xm):                           # class probabilities for new students
     bi = bst.attr("best_iteration")
     rng_ = (0, int(bi) + 1) if bi is not None else (0, 0)
     z = bst.predict(xgb.DMatrix(Xm, missing=np.nan), output_margin=True, iteration_range=rng_)
     return softmax(z.reshape(len(Xm), K))
 
 
-# ----------------------------------------------------------------------------- split (school level)
+# ----------------------------------------------------------------------------- 3. split (school level)
 sgkf = StratifiedGroupKFold(n_splits=5, shuffle=True, random_state=SEED)
-tr_idx, te_idx = next(sgkf.split(X, y, groups))
-assert not set(groups[tr_idx]) & set(groups[te_idx])
+tr_idx, te_idx = next(sgkf.split(X, y, groups))       # one fold of five = 20% of schools for testing
+assert not set(groups[tr_idx]) & set(groups[te_idx])  # no school in both training and test set
 Xtr, ytr, gtr, Wtr = X[tr_idx], y[tr_idx], groups[tr_idx], Pdev[tr_idx]
 Xte, yte, Wte = X[te_idx], y[te_idx], Pdev[te_idx]
-print(f"Train N = {len(ytr)} ({len(set(gtr))} schools), Test N = {len(yte)} ({len(set(groups[te_idx]))} schools)")
+print(f"Train N = {len(ytr)} ({len(set(gtr))} schools), Test N = {len(yte)} ({len(set(groups[te_idx]))} schools)")   # -> test N = 6,885
 
-# ----------------------------------------------------------------------------- Bayesian optimisation
-inner = list(StratifiedGroupKFold(n_splits=5, shuffle=True, random_state=SEED + 1).split(Xtr, ytr, gtr))
+# ----------------------------------------------------------------------------- 4. Bayesian optimisation (slow: skip when following line by line)
+inner = list(StratifiedGroupKFold(n_splits=5, shuffle=True, random_state=SEED + 1).split(Xtr, ytr, gtr))   # 5-fold CV inside the training schools
 
 
-def objective(trial):
+def objective(trial):                                 # one candidate configuration -> mean CV macro-F1
     params = {
-        "eta": trial.suggest_float("eta", 0.03, 0.3, log=True),
+        "eta": trial.suggest_float("eta", 0.03, 0.3, log=True),          # search ranges = Table 4.3
         "max_depth": trial.suggest_int("max_depth", 2, 8),
         "min_child_weight": trial.suggest_float("min_child_weight", 1, 50, log=True),
         "subsample": trial.suggest_float("subsample", 0.5, 1.0),
@@ -211,7 +217,7 @@ def objective(trial):
         scores.append(f1_score(ytr[b], pr, average="macro"))
         rounds.append(bst.best_iteration + 1)
         trial.report(np.mean(scores), k)
-        if trial.should_prune():
+        if trial.should_prune():                      # stop unpromising configurations early
             raise optuna.TrialPruned()
     trial.set_user_attr("n_rounds", int(np.mean(rounds)))
     return float(np.mean(scores))
@@ -235,10 +241,11 @@ best = study.best_trial
 print(f"Optuna: best CV macro-F1 = {best.value:.4f} after {len(study.trials)} trials ({(time.time() - t0) / 60:.1f} min)")
 study.trials_dataframe().to_csv(OUT / "optuna_trials.csv", index=False)
 
+# ----------------------------------------------------------------------------- 5. final model (overwrites the saved model)
 bp = {k: v for k, v in best.params.items() if k != "alpha_power"}
 alpha = class_alpha(ytr, best.params["alpha_power"], Wtr)
 n_rounds = best.user_attrs["n_rounds"]
-final = train_model(Xtr, ytr, bp, n_rounds, alpha, Wtr=Wtr)
+final = train_model(Xtr, ytr, bp, n_rounds, alpha, Wtr=Wtr)  # refit on all training schools with the best settings
 final.save_model(str(OUT / "xgb_focal_model.json"))
 json.dump({"params": bp, "alpha_power": best.params["alpha_power"], "alpha": alpha.tolist(),
            "n_rounds": n_rounds, "gamma": GAMMA, "labels": LABELS, "cv_macroF1": best.value, "features": feats,
@@ -246,10 +253,10 @@ json.dump({"params": bp, "alpha_power": best.params["alpha_power"], "alpha": alp
           open(OUT / "model_config.json", "w"), indent=2)
 
 
-# ----------------------------------------------------------------------------- evaluation
+# ----------------------------------------------------------------------------- 6. evaluation
 def soft_scores(W, P):
     pr = P.argmax(1)
-    return {"expected_accuracy_vs_posterior": float(W[np.arange(len(pr)), pr].mean()),
+    return {"expected_accuracy_vs_posterior": float(W[np.arange(len(pr)), pr].mean()),   # accuracy against the posterior probabilities
             "chance_expected_accuracy": float((W * W.mean(0)).sum(1).mean()),
             "soft_cross_entropy": float(-(W * np.log(np.clip(P, 1e-12, 1))).sum(1).mean()),
             "baseline_cross_entropy_prior": float(-(W * np.log(W.mean(0))).sum(1).mean())}
@@ -271,7 +278,7 @@ def evaluate(yt, P, name, W=None):
 
 
 P_te = predict_proba(final, Xte)
-P_ps = predict_proba(final, Xp)
+P_ps = predict_proba(final, Xp)                       # Palestine: the same model, unchanged
 rows = []
 for name, yt, P, W in [("Development test", yte, P_te, Wte), ("Palestine", yp, P_ps, Ppse)]:
     per, summ, cm = evaluate(yt, P, name, W)
@@ -303,7 +310,7 @@ summary = pd.DataFrame(rows)
 summary.round(4).to_csv(OUT / "performance_summary.csv", index=False)
 print("\n", summary.round(3).to_string(index=False))
 
-# ----------------------------------------------------------------------------- SHAP
+# ----------------------------------------------------------------------------- 7. SHAP (Sec. 5.5)
 explainer = shap.TreeExplainer(final)
 
 
@@ -382,3 +389,45 @@ pd.DataFrame({"IDCNTRY": ctx_pse.IDCNTRY, "IDSTUD": ctx_pse.IDSTUD, "reference_c
               "predicted_class": P_ps.argmax(1) + 1,
               **{f"prob_{k + 1}": P_ps[:, k].round(4) for k in range(K)}}).to_csv(OUT / "palestine_predictions.csv", index=False)
 print(f"\nDone. Results in {OUT}")
+
+# ----------------------------------------------------------------------------- 8. Follow the results with the saved model (safe, a few seconds)
+# Run parts 1-3 first. Nothing here is written to disk.
+SAVED = WD / "results/stage4_SC_soft"
+cfg = json.load(open(SAVED / "model_config.json"))
+print(cfg["params"], cfg["alpha_power"], cfg["n_rounds"], cfg["cv_macroF1"])   # tuned settings -> Sec. 5.4.1
+print(np.round(cfg["alpha"], 2))                      # class weights: about 0.76 (Class 1) to 1.45 (Class 5)
+assert cfg["features"] == feats                       # the same 207 predictors in the same order
+saved = xgb.Booster(); saved.load_model(str(SAVED / "xgb_focal_model.json"))
+P_te8 = predict_proba(saved, Xte); P_ps8 = predict_proba(saved, Xp)
+for name, yt, P in [("Development test", yte, P_te8), ("Palestine", yp, P_ps8)]:
+    pr = P.argmax(1)
+    print(name, "N =", len(yt), " macro-F1 =", round(f1_score(yt, pr, average="macro"), 3),
+          " kappa =", round(cohen_kappa_score(yt, pr), 3), " accuracy =", round(accuracy_score(yt, pr), 3))   # -> Table 5.10
+print(pd.read_csv(SAVED / "performance_summary.csv")[["sample", "N", "macro_F1", "cohen_kappa"]].round(3).to_string(index=False))   # incl. baselines
+print(pd.read_csv(SAVED / "per_class_development.csv").round(3).to_string(index=False))   # precision / recall / F1 by class
+print(pd.read_csv(SAVED / "confusion_development.csv", index_col=0))   # which classes are confused with which
+
+# ----------------------------------------------------------------------------- 9. SHAP of the saved model (Sec. 5.5.1; safe, about a minute)
+# Run parts 1-3 and 8 first (part 8 loads the saved model as `saved`). Nothing here is written to disk.
+explainer9 = shap.TreeExplainer(saved)                # exact SHAP values for tree models
+sv9 = explainer9.shap_values(Xte)                     # contribution of every predictor to every class score, for each test student
+sv9 = np.stack(sv9, axis=-1) if isinstance(sv9, list) else sv9
+print(sv9.shape)                                      # (6885 students, 207 predictors, 5 classes)
+print(np.allclose(sv9, np.load(SAVED / "shap_dev_test.npy"), atol=1e-4))   # True: the same values as the saved run
+imp9 = pd.read_csv(SAVED / "shap_importance.csv")     # mean |SHAP| per predictor and class, saved by part 7
+print(imp9[["label", "overall", "rank_dev", "rank_PSE"]].head(20).round(4).to_string(index=False))
+# -> Table 5.14: mean |SHAP| .0078 (instructional days per week) ... .0017; rank in Palestine
+for k in range(K):                                    # the three leading predictors for each class
+    print(f"Class {k + 1}:", imp9.sort_values(f"class_{k + 1}", ascending=False).label.head(3).str[:45].tolist())
+# -> sex leads for Class 1; instructional days per week for Classes 2-4; test-language % for Class 5
+print(json.load(open(SAVED / "shap_transportability.json")))   # ranking development vs Palestine: rho .989, 18 of top 20 shared (Sec. 5.6)
+print(imp9.sort_values("overall", ascending=False)[["label", "overall", "overall_PSE"]].head(1).round(4).to_string(index=False))   # -> days per week 0.0078 (dev) vs 0.0082 (Palestine) (Sec. 5.6)
+print(ctx_pse["C_BCBG04"].value_counts(normalize=True, dropna=False).round(3))   # -> 1 (more than 90% speak the test language) = .955 of Palestinian students (Sec. 5.6)
+# Share of the variance that lies between education systems (eta squared) for leading predictors -> Sec. 5.5.1
+for v in ["C_BCBG06C", "C_BCBG21B", "C_BCBG04", "S_BSBGSCM", "S_BSBGSLM"]:
+    d9 = ctx_dev[[v, "CNT"]].dropna()
+    eta2 = ((d9.groupby("CNT")[v].transform("mean") - d9[v].mean()) ** 2).sum() / ((d9[v] - d9[v].mean()) ** 2).sum()
+    print(v, round(eta2, 2))                          # -> .75 (days per week), .48 (closure), .41 (test language); near 0 for student scales
+# Girls and boys across the classes (sex: 1 = girl, 2 = boy) -> Sec. 5.5.1
+print(pd.crosstab(ctx_dev["S_ITSEX"], cls_dev["class"], normalize="index").round(3))   # modal class shares by sex
+print(cls_dev[post_cols].groupby(ctx_dev["S_ITSEX"]).mean().round(3))   # mean posteriors differ by less than one percentage point
